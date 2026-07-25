@@ -1,0 +1,44 @@
+@startuml container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container diagram for Shortly
+
+Person(visitor, "Visitor", "Clicks a short link.")
+Person(user, "Registered User", "Creates short links.")
+Person(admin, "Administrator", "Manages users and links.")
+
+System_Boundary(shortly, "Shortly") {
+
+    Container(webapp, "Web Application", "ASP.NET Core Razor Pages", "Pages to sign in, create links and see stats.")
+    Container(gateway, "API Gateway", "ASP.NET Core reverse proxy (YARP)", "The front door. Sends each request to the right service.")
+
+    Container(identity, "Identity Service", "ASP.NET Core Minimal API", "Registers and logs in users. Creates a login token (JWT).")
+    ContainerDb(identityDb, "Identity Database", "SQLite", "Stores users and passwords.")
+
+    Container(urlsvc, "URL Service", "ASP.NET Core Minimal API", "Creates, lists and deletes short links.")
+    ContainerDb(urlDb, "URL Database", "SQLite", "Stores links: long URL, short code, owner.")
+
+    Container(redirectsvc, "Redirect Service", "ASP.NET Core Minimal API", "Turns a short code into a redirect to the long URL.")
+
+    Container(statssvc, "Stats Service", "ASP.NET Core Minimal API", "Counts clicks and shows statistics per link.")
+    ContainerDb(statsDb, "Stats Database", "SQLite", "Stores how many times each link was clicked.")
+}
+
+Rel(user, webapp, "Uses", "HTTPS")
+Rel(admin, webapp, "Uses", "HTTPS")
+Rel(visitor, redirectsvc, "GET /{shortUrl}", "HTTPS")
+
+Rel(webapp, gateway, "Calls", "HTTP/REST (JSON)")
+Rel(gateway, identity, "Login / register", "HTTP/REST")
+Rel(gateway, urlsvc, "Create / list / delete links", "HTTP/REST")
+Rel(gateway, statssvc, "Get statistics", "HTTP/REST")
+
+Rel(identity, identityDb, "Reads/writes", "SQL")
+Rel(urlsvc, urlDb, "Reads/writes", "SQL")
+Rel(statssvc, statsDb, "Reads/writes", "SQL")
+
+Rel(redirectsvc, urlsvc, "Asks for the long URL of a short code", "HTTP/REST")
+Rel(redirectsvc, statssvc, "Reports a click", "HTTP/REST")
+
+SHOW_LEGEND()
+@enduml

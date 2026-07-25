@@ -1,0 +1,22 @@
+@startuml component-url-service
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component diagram for URL Service
+
+Container(gateway, "API Gateway", "YARP reverse proxy", "The front door for management traffic.")
+ContainerDb(urlDb, "URL Database", "SQLite", "Stores link metadata.")
+Container(redirectsvc, "Redirect Service", "ASP.NET Core Minimal API", "Asks this service for the long URL of a short code.")
+
+Container_Boundary(urlsvc, "URL Service") {
+    Component(linkEndpoints, "Link Endpoints", "ASP.NET Core Minimal API", "Handles POST /links, GET /links, GET /links/{shortUrl}, DELETE /links/{id}.")
+    Component(linkService, "Link Service", "C# class", "Creates a short code, checks the owner, talks to the repository.")
+    Component(linkRepo, "Link Repository", "EF Core repository", "Reads and writes Link rows in the database.")
+}
+
+Rel(gateway, linkEndpoints, "Create / list / delete links", "HTTP/REST")
+Rel(redirectsvc, linkEndpoints, "GET /links/{shortUrl}", "HTTP/REST")
+Rel(linkEndpoints, linkService, "Calls")
+Rel(linkService, linkRepo, "Calls")
+Rel(linkRepo, urlDb, "SELECT / INSERT / DELETE", "SQL")
+
+@enduml

@@ -1,0 +1,20 @@
+@startuml context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title System Context diagram for Shortly
+
+Person(visitor, "Visitor", "Clicks a short link to be redirected.")
+Person(user, "Registered User", "Creates short links and checks how many clicks they got.")
+Person(admin, "Administrator", "Manages users and links.")
+
+System(shortly, "Shortly", "Turns long URLs into short links and redirects people who click them.")
+
+System_Ext(monitoring, "Monitoring System", "Where logs and errors are sent, so the team can see if something breaks.")
+
+Rel(visitor, shortly, "Clicks a short link", "HTTPS")
+Rel(user, shortly, "Creates links, signs in, checks link stats", "HTTPS")
+Rel(admin, shortly, "Manages users and links", "HTTPS")
+
+Rel(shortly, monitoring, "Sends logs", "HTTPS")
+
+@enduml

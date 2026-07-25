@@ -1,0 +1,23 @@
+@startuml component-redirect-service
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component diagram for Redirect Service
+
+Person(visitor, "Visitor", "Clicks a short link.")
+Container(urlsvc, "URL Service", "ASP.NET Core Minimal API", "Knows the long URL for each short code.")
+Container(statssvc, "Stats Service", "ASP.NET Core Minimal API", "Counts clicks.")
+
+Container_Boundary(redirectsvc, "Redirect Service") {
+    Component(redirectEndpoint, "Redirect Endpoint", "ASP.NET Core Minimal API", "Handles GET /{shortUrl}.")
+    Component(urlClient, "URL Service Client", "HttpClient", "Asks URL Service for the long URL that matches a short code.")
+    Component(statsClient, "Stats Service Client", "HttpClient", "Tells Stats Service that a link was clicked.")
+}
+
+Rel(visitor, redirectEndpoint, "GET /{shortUrl}", "HTTPS")
+Rel(redirectEndpoint, urlClient, "Calls")
+Rel(urlClient, urlsvc, "GET /links/{shortUrl}", "HTTP/REST")
+Rel(redirectEndpoint, visitor, "302 Redirect to the long URL", "HTTPS")
+Rel(redirectEndpoint, statsClient, "Calls")
+Rel(statsClient, statssvc, "POST /stats/{shortUrl}/click", "HTTP/REST")
+
+@enduml

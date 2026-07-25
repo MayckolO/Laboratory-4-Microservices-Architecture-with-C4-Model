@@ -1,0 +1,73 @@
+@startuml code-url-service
+
+skin rose
+hide empty members
+hide empty method
+left to right direction
+packageBackgroundColor      LightGoldenRodYellow
+skinparam  {
+    defaultFontName             "Ubuntu"
+    defaultFontSize             16
+    shadowing                   true
+    RoundCorner                 10
+    packageBackgroundColor      LightGoldenRodYellow
+    classBackgroundColor        AntiqueWhite
+    backgroundColor             transparent
+    dpi                         120
+}
+
+title Code diagram for URL Service
+
+package "URL Service" <<Frame>> {
+
+    package Endpoints {
+        class LinkEndpoints {
+            + MapLinkEndpoints(app: WebApplication): void
+        }
+    }
+
+    package Services {
+        class LinkService {
+            + LinkService(..)
+            + CreateLink(url: String, ownerId: Long): Link
+            + GetLink(shortUrl: String): Link
+            + GetLinksByOwner(ownerId: Long): List<Link>
+            + DeleteLink(linkId: Long, ownerId: Long): void
+        }
+    }
+
+    package Entities {
+        class Link {
+            - id: Long
+            - url: String
+            - shortUrl: String
+            - ownerId: Long
+            + Link(..)
+        }
+    }
+
+    package Repositories {
+        interface ILinkRepository {
+            + AddAsync(link: Link): Task
+            + GetByShortUrlAsync(shortUrl: String): Task<Link>
+            + GetByOwnerIdAsync(ownerId: Long): Task<List<Link>>
+            + DeleteAsync(link: Link): Task
+        }
+
+        class LinkRepository {
+            + LinkRepository(..)
+            + AddAsync(link: Link): Task
+            + GetByShortUrlAsync(shortUrl: String): Task<Link>
+            + GetByOwnerIdAsync(ownerId: Long): Task<List<Link>>
+            + DeleteAsync(link: Link): Task
+        }
+        LinkRepository ..|> ILinkRepository
+    }
+}
+
+LinkEndpoints ..> LinkService : uses
+LinkService ..> ILinkRepository : uses
+LinkService ..> Link : creates
+LinkRepository ..> Link : maps
+
+@enduml
